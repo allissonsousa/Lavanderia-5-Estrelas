@@ -50,7 +50,7 @@ export default function ParallaxBanner({ image, overlay, eyebrow, title, text, c
         ref={bgRef}
         className="parallax-bg"
         style={{
-          backgroundImage: `${overlay ?? "linear-gradient(rgba(13,32,41,.62), rgba(0,144,184,.45))"}, url('${image}')`,
+          backgroundImage: `${overlay ?? "linear-gradient(rgba(16,24,29,.68), rgba(12,42,61,.5))"}, url('${image}')`,
         }}
       />
       <div className="parallax-content">

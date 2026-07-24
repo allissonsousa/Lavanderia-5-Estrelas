@@ -1,13 +1,24 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
-import { PackageOpen } from "lucide-react";
+import { PackageOpen, Shirt, Briefcase, BedDouble, Sparkles, type LucideIcon } from "lucide-react";
 import { PRICE_TABLE } from "../../lib/priceTable";
 import SectionHeader from "../ui/SectionHeader";
 
 function formatBRL(value: number) {
   return `R$${value.toFixed(2).replace(".", ",")}`;
 }
+
+function categorySlug(category: string) {
+  return `calc-cat-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+}
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  "Roupas do dia a dia": Shirt,
+  "Roupas sociais": Briefcase,
+  "Cama e Banho": BedDouble,
+  "Peças Especiais": Sparkles,
+};
 
 export default function Calculator() {
   const [quantities, setQuantities] = useState<Record<number, number>>({});
@@ -17,6 +28,23 @@ export default function Calculator() {
   };
 
   const resetCalc = () => setQuantities({});
+
+  const goToCategory = (category: string) => {
+    document.getElementById(categorySlug(category))?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const categoryPreview = useMemo(() => {
+    const minByCategory = new Map<string, number>();
+    PRICE_TABLE.forEach((item) => {
+      const current = minByCategory.get(item.category);
+      if (current === undefined || item.price < current) minByCategory.set(item.category, item.price);
+    });
+    return Array.from(minByCategory.entries()).map(([category, minPrice]) => ({
+      category,
+      minPrice,
+      icon: CATEGORY_ICONS[category] ?? Sparkles,
+    }));
+  }, []);
 
   const { items, total } = useMemo(() => {
     const items: { name: string; qty: number; subtotal: number }[] = [];
@@ -47,6 +75,20 @@ export default function Calculator() {
           <br />* Favor confirmar o valor no balcão
         </small>
 
+        <div className="calc-quickglance">
+          {categoryPreview.map(({ category, minPrice, icon: Icon }) => (
+            <button type="button" className="calc-quickglance-item" key={category} onClick={() => goToCategory(category)}>
+              <span className="calc-quickglance-icon">
+                <Icon size={22} />
+              </span>
+              <span className="calc-quickglance-text">
+                <strong>{category}</strong>
+                <span>a partir de {formatBRL(minPrice)}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+
         <div className="calc-layout">
           <div className="calc-table-wrap">
             <table className="calc-table" aria-label="Tabela de preços">
@@ -65,7 +107,7 @@ export default function Calculator() {
                   return (
                     <Fragment key={item.name}>
                       {showCategory && (
-                        <tr className="calc-category-row">
+                        <tr className="calc-category-row" id={categorySlug(item.category)}>
                           <td colSpan={3}>{item.category}</td>
                         </tr>
                       )}
@@ -144,9 +186,17 @@ export default function Calculator() {
               </div>
               <div className="calc-total-value">{formatBRL(total)}</div>
             </div>
-            <a href="#contato" className="calc-cta">
+            <a
+              href={total > 0 ? "#contato" : undefined}
+              className={`calc-cta ${total === 0 ? "calc-cta--disabled" : ""}`}
+              aria-disabled={total === 0}
+              onClick={(e) => {
+                if (total === 0) e.preventDefault();
+              }}
+            >
               Solicitar este pedido →
             </a>
+            {total === 0 && <p className="calc-hint">Selecione ao menos 1 peça para continuar</p>}
             <span className="calc-reset" onClick={resetCalc}>
               Limpar seleção
             </span>

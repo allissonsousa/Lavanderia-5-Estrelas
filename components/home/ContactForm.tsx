@@ -101,7 +101,7 @@ export default function ContactForm() {
                   </div>
                 </div>
                 <button className="form-submit" type="submit">
-                  Enviar mensagem <Send size={16} />
+                  Solicitar orçamento <Send size={16} />
                 </button>
               </form>
             )}

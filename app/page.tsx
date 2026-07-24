@@ -5,6 +5,7 @@ import Services from "../components/home/Services";
 import Calculator from "../components/home/Calculator";
 import Plans from "../components/home/Plans";
 import Testimonials from "../components/home/Testimonials";
+import TrustBadges from "../components/home/TrustBadges";
 import CtaBanner from "../components/home/CtaBanner";
 import ContactForm from "../components/home/ContactForm";
 import ParallaxBanner from "../components/ui/ParallaxBanner";
@@ -31,7 +32,7 @@ export default function HomePage() {
 
       <ParallaxBanner
         image="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1600&q=80"
-        overlay="linear-gradient(rgba(13,32,41,.55), rgba(0,110,143,.5))"
+        overlay="linear-gradient(rgba(16,24,29,.6), rgba(12,42,61,.5))"
         eyebrow="Mais de 5.000 famílias satisfeitas"
         title={<>Entregamos mais do que<br />roupas limpas — entregamos <span>tranquilidade</span></>}
         text="Coleta em domicílio, prazo garantido e qualidade que você vê. Experimente agora com 20% de desconto no primeiro pedido."
@@ -41,6 +42,7 @@ export default function HomePage() {
       </ParallaxBanner>
 
       <Testimonials />
+      <TrustBadges />
       <CtaBanner />
       <ContactForm />
     </>

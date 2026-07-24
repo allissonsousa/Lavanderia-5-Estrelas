@@ -1,5 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { Check, X, Star, ShieldCheck, CreditCard, Truck } from "lucide-react";
+import { Check, X, Star, ShieldCheck, CreditCard, Truck, ChevronDown } from "lucide-react";
 import SectionHeader from "../ui/SectionHeader";
 
 type Feature = { label: string; included: boolean };
@@ -11,6 +14,7 @@ type Plan = {
   desc: string;
   features: Feature[];
   popular?: boolean;
+  featured?: boolean;
 };
 
 const PLANS: Plan[] = [
@@ -19,6 +23,7 @@ const PLANS: Plan[] = [
     amount: "150",
     period: "/mês",
     desc: "Ideal para solteiros ou estudantes que querem praticidade no cotidiano.",
+    featured: true,
     features: [
       { label: "1 pessoa", included: true },
       { label: "Lavagem + secagem", included: true },
@@ -50,6 +55,7 @@ const PLANS: Plan[] = [
     period: "/mês",
     desc: "Perfeito para pequenas famílias. Volume maior, passadoria incluída e coletas semanais.",
     popular: true,
+    featured: true,
     features: [
       { label: "3 pessoas", included: true },
       { label: "Lavagem + secagem", included: true },
@@ -65,6 +71,7 @@ const PLANS: Plan[] = [
     amount: "480",
     period: "/mês",
     desc: "Para grandes famílias que querem conforto e tempo de qualidade juntos sem se preocupar com as roupas sujas.",
+    featured: true,
     features: [
       { label: "4 pessoas", included: true },
       { label: "Lavagem + secagem", included: true },
@@ -92,6 +99,9 @@ const PLANS: Plan[] = [
 ];
 
 export default function Plans() {
+  const [showAll, setShowAll] = useState(false);
+  const visiblePlans = showAll ? PLANS : PLANS.filter((plan) => plan.featured);
+
   return (
     <section className="section" id="planos" aria-label="Planos e mensalidades">
       <div className="container">
@@ -102,7 +112,7 @@ export default function Plans() {
           subtitle="Assine um plano e economize até 30% em relação ao avulso. Cancele quando quiser."
         />
         <div className="plans-grid">
-          {PLANS.map((plan) => (
+          {visiblePlans.map((plan) => (
             <div className={`plan-card ${plan.popular ? "plan-card--popular" : ""}`} key={plan.name}>
               {plan.popular && (
                 <div className="plan-badge">
@@ -138,6 +148,11 @@ export default function Plans() {
             </div>
           ))}
         </div>
+
+        <button type="button" className="plans-toggle" onClick={() => setShowAll((v) => !v)}>
+          {showAll ? "Ver menos opções" : "Ver mais opções"}
+          <ChevronDown size={16} className={showAll ? "plans-toggle-icon plans-toggle-icon--open" : "plans-toggle-icon"} />
+        </button>
 
         <p className="plans-note">
           <span className="plans-note-item">

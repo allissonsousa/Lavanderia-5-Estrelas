@@ -2,20 +2,20 @@
    TOKENS — paleta, tipografia e escalas compartilhadas
 ============================================================ */
 :root {
-  --blue: #00b5e2;
-  --blue-dark: #0090b8;
-  --blue-deeper: #006e8f;
-  --yellow: #fff3b0;
-  --yellow-mid: #ffe566;
+  --blue: #123b54;
+  --blue-dark: #0c2a3d;
+  --blue-deeper: #0a2233;
+  --yellow: #f1e4c2;
+  --yellow-mid: #c9a24b;
   --white: #ffffff;
-  --off-white: #f7fbfd;
-  --gray-100: #edf4f7;
-  --gray-200: #d6e8ef;
-  --gray-400: #8baebb;
-  --gray-600: #4a6e7a;
-  --gray-700: #2e5563;
-  --gray-800: #1c3540;
-  --black: #0d2029;
+  --off-white: #fbf9f4;
+  --gray-100: #f1eee7;
+  --gray-200: #e1dccf;
+  --gray-400: #5c6b73;
+  --gray-600: #3e4a52;
+  --gray-700: #2c363c;
+  --gray-800: #1b2226;
+  --black: #10181d;
 
   --font-display: var(--font-sora), sans-serif;
   --font-body: var(--font-dm-sans), sans-serif;
@@ -26,9 +26,9 @@
   --radius-lg: 24px;
   --radius-xl: 40px;
 
-  --shadow-sm: 0 2px 8px rgba(0, 181, 226, 0.1);
-  --shadow-md: 0 8px 32px rgba(0, 181, 226, 0.18);
-  --shadow-lg: 0 20px 60px rgba(0, 181, 226, 0.2);
+  --shadow-sm: 0 2px 8px rgba(18, 59, 84, 0.1);
+  --shadow-md: 0 8px 32px rgba(18, 59, 84, 0.18);
+  --shadow-lg: 0 20px 60px rgba(18, 59, 84, 0.2);
 
   --container: 1200px;
   --nav-h: 76px;
@@ -125,9 +125,9 @@ button {
 }
 
 .section-title {
-  font-family: var(--font-display);
+  font-family: var(--font-editorial);
   font-size: clamp(28px, 4vw, 44px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
   color: var(--black);
   margin-bottom: 16px;
@@ -171,13 +171,13 @@ button {
 .btn--primary {
   background: var(--blue);
   color: var(--white);
-  box-shadow: 0 4px 20px rgba(0, 181, 226, 0.35);
+  box-shadow: 0 4px 20px rgba(18, 59, 84, 0.35);
 }
 
 .btn--primary:hover {
   background: var(--blue-dark);
   transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(0, 181, 226, 0.45);
+  box-shadow: 0 8px 28px rgba(18, 59, 84, 0.45);
 }
 
 .btn--outline {
@@ -209,7 +209,7 @@ button {
 }
 
 .btn--yellow:hover {
-  background: #ffd700;
+  background: #b4863a;
   transform: translateY(-2px);
 }
 
@@ -601,13 +601,23 @@ button {
 }
 
 @media (max-width: 1000px) {
-  .nav-links,
-  .nav-cta {
+  .nav-links {
     display: none;
+  }
+
+  .nav-cta a {
+    padding: 8px 14px !important;
+    font-size: 12px !important;
   }
 
   .hamburger {
     display: flex;
+  }
+}
+
+@media (max-width: 420px) {
+  .nav-cta {
+    display: none;
   }
 }
 
