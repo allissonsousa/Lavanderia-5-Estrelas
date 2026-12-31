@@ -5,7 +5,7 @@ export default function TipNumber({ number, title, text }: { number: number; tit
     <div className="tip-number">
       <div className="tip-num-badge">{number}</div>
       <div className="tip-body">
-        <h4>{title}</h4>
+        <h3>{title}</h3>
         <p><RichText text={text} /></p>
       </div>
     </div>

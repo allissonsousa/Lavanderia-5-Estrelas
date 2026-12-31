@@ -1,208 +1,221 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
-import { PackageOpen, Shirt, Briefcase, BedDouble, Sparkles, type LucideIcon } from "lucide-react";
-import { PRICE_TABLE } from "../../lib/priceTable";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Minus, Plus, ShoppingBasket } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
+import { PRICE_CATEGORIES, PRICE_TABLE, categoryAnchor, formatBRL } from "../../lib/priceTable";
+import { whatsappUrl } from "../../lib/site";
 import SectionHeader from "../ui/SectionHeader";
 
-function formatBRL(value: number) {
-  return `R$${value.toFixed(2).replace(".", ",")}`;
-}
+const STORAGE_KEY = "pedido-5-estrelas";
 
-function categorySlug(category: string) {
-  return `calc-cat-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-}
+type Quantities = Record<string, number>;
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  "Roupas do dia a dia": Shirt,
-  "Roupas sociais": Briefcase,
-  "Cama e Banho": BedDouble,
-  "Peças Especiais": Sparkles,
-};
+function readSavedOrder(): Quantities {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "{}") as Record<string, unknown>;
+    const entries = PRICE_TABLE.map((item) => [item.name, saved[item.name]] as const).filter(
+      (entry): entry is readonly [string, number] => Number.isInteger(entry[1]) && (entry[1] as number) > 0
+    );
+    return Object.fromEntries(entries);
+  } catch {
+    return {};
+  }
+}
 
 export default function Calculator() {
-  const [quantities, setQuantities] = useState<Record<number, number>>({});
+  const [quantities, setQuantities] = useState<Quantities>({});
+  const [restored, setRestored] = useState(false);
+  const [category, setCategory] = useState(PRICE_CATEGORIES[0]);
+  const [sectionVisible, setSectionVisible] = useState(false);
+  const [summaryVisible, setSummaryVisible] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
 
-  const changeQty = (idx: number, delta: number) => {
-    setQuantities((prev) => ({ ...prev, [idx]: Math.max(0, (prev[idx] ?? 0) + delta) }));
-  };
-
-  const resetCalc = () => setQuantities({});
-
-  const goToCategory = (category: string) => {
-    document.getElementById(categorySlug(category))?.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
-
-  const categoryPreview = useMemo(() => {
-    const minByCategory = new Map<string, number>();
-    PRICE_TABLE.forEach((item) => {
-      const current = minByCategory.get(item.category);
-      if (current === undefined || item.price < current) minByCategory.set(item.category, item.price);
-    });
-    return Array.from(minByCategory.entries()).map(([category, minPrice]) => ({
-      category,
-      minPrice,
-      icon: CATEGORY_ICONS[category] ?? Sparkles,
-    }));
+  // O pedido sobrevive a uma visita a outra página do site.
+  useEffect(() => {
+    setQuantities(readSavedOrder());
+    setRestored(true);
   }, []);
 
-  const { items, total } = useMemo(() => {
-    const items: { name: string; qty: number; subtotal: number }[] = [];
-    let total = 0;
-    PRICE_TABLE.forEach((item, idx) => {
-      const qty = quantities[idx] ?? 0;
-      if (qty > 0) {
-        const subtotal = qty * item.price;
-        total += subtotal;
-        items.push({ name: item.name, qty, subtotal });
-      }
-    });
-    return { items, total };
-  }, [quantities]);
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(quantities));
+    } catch {
+      // Navegação privada sem armazenamento: o pedido só não fica salvo.
+    }
+  }, [quantities, restored]);
 
-  let currentCategory = "";
+  // Links "ver preços" (#preco-cama-e-banho) abrem a categoria certa.
+  useEffect(() => {
+    const openFromHash = () => {
+      const match = PRICE_CATEGORIES.find((name) => `#${categoryAnchor(name)}` === window.location.hash);
+      if (match) setCategory(match);
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, []);
+
+  const items = useMemo(
+    () =>
+      PRICE_TABLE.filter((item) => quantities[item.name] > 0).map((item) => ({
+        ...item,
+        qty: quantities[item.name],
+        subtotal: quantities[item.name] * item.price,
+      })),
+    [quantities]
+  );
+  const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+  const count = items.reduce((sum, item) => sum + item.qty, 0);
+  const countLabel = `${count} ${count === 1 ? "item" : "itens"}`;
+
+  // No celular, a barra com o total acompanha a lista até o resumo aparecer.
+  useEffect(() => {
+    const section = sectionRef.current;
+    const summary = summaryRef.current;
+    if (!section || !summary) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === section) setSectionVisible(entry.isIntersecting);
+        if (entry.target === summary) setSummaryVisible(entry.isIntersecting);
+      });
+    });
+    observer.observe(section);
+    observer.observe(summary);
+    return () => observer.disconnect();
+  }, []);
+
+  // Enquanto o cliente monta o pedido, o botão flutuante sai da frente da barra e do "Enviar pedido".
+  const ordering = sectionVisible && count > 0;
+  const barVisible = ordering && !summaryVisible;
+  useEffect(() => {
+    document.body.classList.toggle("is-ordering", ordering);
+    return () => document.body.classList.remove("is-ordering");
+  }, [ordering]);
+
+  const changeQty = (name: string, delta: number) => {
+    setQuantities((prev) => ({ ...prev, [name]: Math.max(0, (prev[name] ?? 0) + delta) }));
+  };
+
+  const orderMessage = [
+    "Olá! Montei este pedido no site e quero combinar a coleta:",
+    "",
+    ...items.map((item) => `${item.qty}x ${item.name}: ${formatBRL(item.subtotal)}`),
+    "",
+    `Total estimado: ${formatBRL(total)}`,
+  ].join("\n");
 
   return (
-    <section className="section section--alt calculator" id="calculadora" aria-label="Calculadora de preços">
+    <section className="section section--blue calculator" id="calculadora" ref={sectionRef} aria-label="Preços por peça">
       <div className="container">
         <SectionHeader
-          badge="Transparência total"
-          title={<>Calcule o valor <span>do seu pedido</span></>}
-          subtitle="Selecione as peças e veja o total em tempo real."
+          title="Monte seu pedido e veja quanto fica"
+          subtitle="Escolha as peças, confira o total e mande a lista pronta pelo WhatsApp."
         />
-        <small className="section-note">
-          * Os preços podem variar conforme o tamanho e a qualidade dos materiais.
-          <br />* Favor confirmar o valor no balcão
-        </small>
-
-        <div className="calc-quickglance">
-          {categoryPreview.map(({ category, minPrice, icon: Icon }) => (
-            <button type="button" className="calc-quickglance-item" key={category} onClick={() => goToCategory(category)}>
-              <span className="calc-quickglance-icon">
-                <Icon size={22} />
-              </span>
-              <span className="calc-quickglance-text">
-                <strong>{category}</strong>
-                <span>a partir de {formatBRL(minPrice)}</span>
-              </span>
-            </button>
-          ))}
-        </div>
 
         <div className="calc-layout">
-          <div className="calc-table-wrap">
-            <table className="calc-table" aria-label="Tabela de preços">
-              <thead>
-                <tr>
-                  <th>Peça / Item</th>
-                  <th>Preço unitário</th>
-                  <th>Quantidade</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PRICE_TABLE.map((item, idx) => {
-                  const showCategory = item.category !== currentCategory;
-                  currentCategory = item.category;
-                  const qty = quantities[idx] ?? 0;
-                  return (
-                    <Fragment key={item.name}>
-                      {showCategory && (
-                        <tr className="calc-category-row" id={categorySlug(item.category)}>
-                          <td colSpan={3}>{item.category}</td>
-                        </tr>
-                      )}
-                      <tr>
-                        <td>
-                          <span className="item-name">{item.name}</span>
-                        </td>
-                        <td>
-                          <span className="item-price">{formatBRL(item.price)}</span>
-                        </td>
-                        <td>
-                          <div className="qty-control">
-                            <button
-                              className="qty-btn"
-                              onClick={() => changeQty(idx, -1)}
-                              aria-label={`Diminuir ${item.name}`}
-                            >
-                              −
-                            </button>
-                            <span className="qty-value">{qty}</span>
-                            <button
-                              className="qty-btn"
-                              onClick={() => changeQty(idx, 1)}
-                              aria-label={`Aumentar ${item.name}`}
-                            >
-                              +
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="calc-list">
+            {PRICE_CATEGORIES.map((name) => (
+              <span className="calc-anchor" id={categoryAnchor(name)} key={name} />
+            ))}
+
+            <div className="calc-tabs" role="group" aria-label="Tipo de peça">
+              {PRICE_CATEGORIES.map((name) => {
+                const selected = items.filter((item) => item.category === name).reduce((sum, item) => sum + item.qty, 0);
+                return (
+                  <button type="button" key={name} aria-pressed={category === name} onClick={() => setCategory(name)}>
+                    {name}
+                    {selected > 0 && (
+                      <span className="calc-tab-count" aria-label={`${selected} no pedido`}>
+                        {selected}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <ul className="calc-items">
+              {PRICE_TABLE.filter((item) => item.category === category).map((item) => {
+                const qty = quantities[item.name] ?? 0;
+                return (
+                  <li className={qty > 0 ? "is-selected" : ""} key={item.name}>
+                    <span className="calc-item-name">{item.name}</span>
+                    <span className="calc-item-price">{formatBRL(item.price)}</span>
+                    <div className="stepper">
+                      <button
+                        type="button"
+                        onClick={() => changeQty(item.name, -1)}
+                        disabled={qty === 0}
+                        aria-label={`Tirar ${item.name}`}
+                      >
+                        <Minus size={18} aria-hidden />
+                      </button>
+                      <output aria-label={`Quantidade de ${item.name}`}>{qty}</output>
+                      <button type="button" onClick={() => changeQty(item.name, 1)} aria-label={`Adicionar ${item.name}`}>
+                        <Plus size={18} aria-hidden />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
 
-          <div className="calc-summary" aria-live="polite">
-            <h3>Resumo do pedido</h3>
-            <div className="calc-items-list">
-              {items.length === 0 ? (
-                <div className="calc-empty">
-                  <div className="icon">
-                    <PackageOpen size={40} />
-                  </div>
-                  <p>
-                    Adicione peças para
-                    <br />
-                    calcular o total
-                  </p>
-                </div>
-              ) : (
-                items.map((item) => (
-                  <div className="calc-item-row" key={item.name}>
-                    <span className="calc-item-name">
-                      {item.name} × {item.qty}
-                    </span>
-                    <span className="calc-item-val">{formatBRL(item.subtotal)}</span>
-                  </div>
-                ))
-              )}
-            </div>
-            <hr className="calc-divider" />
-            <div className="calc-total-row">
-              <div>
-                <div className="calc-total-label">Total estimado</div>
-                <p className="calc-note">
-                  Frete e descontos de plano
-                  <br />
-                  aplicados na finalização
-                </p>
-                <small className="calc-note">
-                  * Os preços podem variar conforme o tamanho e a qualidade dos materiais.
-                  <br />* Favor confirmar o valor no balcão
-                </small>
+          <div className="calc-summary" id="resumo-pedido" ref={summaryRef}>
+            <h3>Seu pedido</h3>
+            {items.length === 0 ? (
+              <div className="calc-empty">
+                <ShoppingBasket size={36} strokeWidth={1.6} aria-hidden />
+                <p>O cesto está vazio. Toque no + ao lado de cada peça para somar.</p>
               </div>
-              <div className="calc-total-value">{formatBRL(total)}</div>
-            </div>
-            <a
-              href={total > 0 ? "#contato" : undefined}
-              className={`calc-cta ${total === 0 ? "calc-cta--disabled" : ""}`}
-              aria-disabled={total === 0}
-              onClick={(e) => {
-                if (total === 0) e.preventDefault();
-              }}
-            >
-              Solicitar este pedido →
-            </a>
-            {total === 0 && <p className="calc-hint">Selecione ao menos 1 peça para continuar</p>}
-            <span className="calc-reset" onClick={resetCalc}>
-              Limpar seleção
-            </span>
+            ) : (
+              <ul className="calc-summary-items">
+                {items.map((item) => (
+                  <li key={item.name}>
+                    <span>
+                      {item.qty}x {item.name}
+                    </span>
+                    <span>{formatBRL(item.subtotal)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="calc-total" aria-live="polite">
+              <span>Total estimado</span>
+              <strong>{formatBRL(total)}</strong>
+            </p>
+            {items.length > 0 && (
+              <>
+                <a href={whatsappUrl(orderMessage)} className="btn btn--whatsapp" target="_blank" rel="noopener noreferrer">
+                  <FaWhatsapp size={20} aria-hidden /> Enviar pedido pelo WhatsApp
+                </a>
+                <button type="button" className="calc-reset" onClick={() => setQuantities({})}>
+                  Esvaziar o cesto
+                </button>
+              </>
+            )}
+            <p className="calc-note">
+              Coleta e entrega grátis em Areado. O valor pode variar com o tamanho e o material da peça e é confirmado com
+              você no balcão.
+            </p>
           </div>
         </div>
       </div>
+
+      {barVisible && (
+        <div className="order-bar">
+          <span>
+            {countLabel}
+            <strong>{formatBRL(total)}</strong>
+          </span>
+          <a href="#resumo-pedido" className="btn btn--yellow btn--small">
+            Ver pedido
+          </a>
+        </div>
+      )}
     </section>
   );
 }

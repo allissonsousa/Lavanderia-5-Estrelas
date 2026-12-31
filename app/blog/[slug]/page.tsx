@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = getPostBySlug(slug);
   if (!post) return {};
   return {
-    title: `${post.title} — Blog · Lavanderia 5 Estrelas`,
+    title: `${post.title} | Lavanderia 5 Estrelas`,
     description: post.excerpt,
   };
 }
@@ -36,41 +36,19 @@ export default async function PostPage({ params }: PageProps) {
       <ReadingProgress />
       <div className="container">
         <PostHeader post={post} />
-      </div>
-
-      <div className="container">
         <div className="post-hero-img">
-          <Image src={post.heroImage} alt={post.title} fill sizes="(max-width: 1024px) 100vw, 900px" priority />
+          <Image src={post.heroImage} alt="" fill sizes="(max-width: 1200px) 100vw, 1160px" priority />
         </div>
-      </div>
 
-      <div className="container">
         <div className="post-layout">
-          <div>
+          <div className="post-main">
             <PostContent blocks={post.content} />
-
-            <div className="post-tags">
-              {post.tags.map((tag) => (
-                <span className="post-tag" key={tag}>
-                  # {tag}
-                </span>
-              ))}
-            </div>
-
             <div className="author-box">
-              <div className="author-box-avatar">{post.author.initials}</div>
-              <div>
-                <div className="author-box-name">{post.author.name}</div>
-                <div className="author-box-role">{post.author.role} · Lavanderia 5 Estrelas</div>
-                <p className="author-box-bio">
-                  Parte da equipe da Lavanderia 5 Estrelas dedicada a levar cuidado técnico e prático para o dia a dia
-                  de quem confia em nós.
-                </p>
-              </div>
+              <strong>{post.author.name}</strong>
+              <span>{post.author.role}</span>
             </div>
           </div>
-
-          <PostSidebar toc={post.toc} related={related} />
+          <PostSidebar toc={post.toc} />
         </div>
       </div>
 

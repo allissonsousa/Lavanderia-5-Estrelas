@@ -1,15 +1,16 @@
 import { FaWhatsapp } from "react-icons/fa";
+import { whatsappUrl } from "../../lib/site";
 
 export default function WhatsAppFloat() {
   return (
     <a
-      href="https://wa.me/5535997024901"
+      href={whatsappUrl("Olá! Vim pelo site e queria tirar uma dúvida.")}
       className="whatsapp-float"
-      aria-label="Falar no WhatsApp"
+      aria-label="Falar com a lavanderia no WhatsApp"
       target="_blank"
       rel="noopener noreferrer"
     >
-      <FaWhatsapp size={28} />
+      <FaWhatsapp size={28} aria-hidden />
     </a>
   );
 }

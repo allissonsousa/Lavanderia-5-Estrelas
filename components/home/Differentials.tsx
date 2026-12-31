@@ -29,8 +29,6 @@ export default function Differentials() {
     <section className="section section--alt" aria-label="Diferenciais">
       <div className="container">
         <SectionHeader
-          center
-          badge="Por que nos escolher"
           title={<>O cuidado que suas roupas <span>merecem</span></>}
           subtitle="Combinamos tecnologia de ponta com atenção artesanal para garantir o melhor resultado."
         />

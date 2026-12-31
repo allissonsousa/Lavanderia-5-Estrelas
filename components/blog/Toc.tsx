@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { List } from "lucide-react";
 import type { TocSection } from "../../lib/posts";
 
 export default function Toc({ sections }: { sections: TocSection[] }) {
@@ -9,14 +8,12 @@ export default function Toc({ sections }: { sections: TocSection[] }) {
 
   useEffect(() => {
     const onScroll = () => {
-      let current = "";
+      let current = sections[0]?.id ?? "";
       sections.forEach((section) => {
         const el = document.getElementById(section.id);
-        if (el && window.scrollY >= el.offsetTop - 120) {
-          current = section.id;
-        }
+        if (el && el.getBoundingClientRect().top <= 160) current = section.id;
       });
-      if (current) setActive(current);
+      setActive(current);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -25,17 +22,17 @@ export default function Toc({ sections }: { sections: TocSection[] }) {
   }, [sections]);
 
   return (
-    <div className="toc">
-      <div className="toc-header">
-        <List size={14} /> Índice do artigo
-      </div>
-      <div className="toc-body">
-        {sections.map((section, i) => (
-          <a href={`#${section.id}`} className={`toc-item ${active === section.id ? "active" : ""}`} key={section.id}>
-            <span className="toc-num">{String(i + 1).padStart(2, "0")}</span> {section.label}
-          </a>
+    <nav className="toc" aria-label="Neste artigo">
+      <h2>Neste artigo</h2>
+      <ol>
+        {sections.map((section) => (
+          <li key={section.id}>
+            <a href={`#${section.id}`} aria-current={active === section.id ? "true" : undefined}>
+              {section.label}
+            </a>
+          </li>
         ))}
-      </div>
-    </div>
+      </ol>
+    </nav>
   );
 }

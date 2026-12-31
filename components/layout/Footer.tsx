@@ -1,95 +1,59 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Phone, Mail, MapPin, Clock } from "lucide-react";
-import { FaInstagram, FaFacebookF, FaWhatsapp } from "react-icons/fa";
+import { SITE, whatsappUrl } from "../../lib/site";
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
     <footer className="footer">
-      <div className="container">
-        <div className="footer-grid">
-          <div>
-            <div className="footer-logo">
-              <Image src="/assets/img/logo.jpeg" alt="Lavanderia 5 Estrelas" width={44} height={44} style={{ borderRadius: 6 }} />
-              <div className="logo-text">
-                <span className="logo-name">Lavanderia 5 Estrelas</span>
-                <span className="logo-tagline">Qualidade superior</span>
-              </div>
-            </div>
-            <p className="footer-about">
-              Cuidado profissional com suas roupas desde 2018. Lavagem, secagem, passadoria e planos mensais para sua
-              praticidade em Areado, MG.
-            </p>
-            <div className="footer-socials">
-              <a href="https://www.instagram.com" className="footer-social" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
-                <FaInstagram size={16} />
-              </a>
-              <a href="#" className="footer-social" aria-label="Facebook">
-                <FaFacebookF size={16} />
-              </a>
-              <a href="https://wa.me/5535997024901" className="footer-social" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer">
-                <FaWhatsapp size={16} />
-              </a>
-            </div>
-          </div>
-
-          <div>
-            <h4>Navegação</h4>
-            <ul className="footer-links">
-              <li><Link href="/#servicos">Serviços</Link></li>
-              <li><Link href="/#calculadora">Calcule o Preço</Link></li>
-              <li><Link href="/#planos">Planos</Link></li>
-              <li><Link href="/#depoimentos">Depoimentos</Link></li>
-              <li><Link href="/blog">Blog</Link></li>
-              <li><Link href="/sobre">Sobre nós</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4>Serviços</h4>
-            <ul className="footer-links">
-              <li><Link href="/#servicos">Lavagem Convencional</Link></li>
-              <li><Link href="/#servicos">Passadoria</Link></li>
-              <li><Link href="/#servicos">Cama e Banho</Link></li>
-              <li><Link href="/#servicos">Peças Especiais</Link></li>
-              <li><Link href="/#servicos">Empresarial</Link></li>
-              <li><Link href="/#servicos">Tapeçaria</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4>Contato</h4>
-            <div className="footer-contact-item">
-              <span className="footer-contact-icon"><Phone size={16} /></span>
-              <div className="footer-contact-text">(35) 9 9702-4901</div>
-            </div>
-            <div className="footer-contact-item">
-              <span className="footer-contact-icon"><FaWhatsapp size={16} /></span>
-              <div className="footer-contact-text">(35) 9 9702-4901</div>
-            </div>
-            <div className="footer-contact-item">
-              <span className="footer-contact-icon"><Mail size={16} /></span>
-              <div className="footer-contact-text">contato@lavanderia5estrelas.com.br</div>
-            </div>
-            <div className="footer-contact-item">
-              <span className="footer-contact-icon"><MapPin size={16} /></span>
-              <div className="footer-contact-text">Rua Alfenas, 837<br />Areado — MG</div>
-            </div>
-            <div className="footer-contact-item">
-              <span className="footer-contact-icon"><Clock size={16} /></span>
-              <div className="footer-contact-text">Seg–Sex: 7h–18h</div>
-            </div>
-          </div>
+      <div className="barrado" aria-hidden />
+      <div className="container footer-grid">
+        <div className="footer-brand">
+          <Image src="/assets/icons/logo-head.png" alt="Lavanderia 5 Estrelas" width={96} height={96} />
+          <p>Cuidando da roupa das famílias de Areado desde {SITE.foundedYear}.</p>
         </div>
 
-        <div className="footer-bottom">
-          <span>© {year} Lavanderia 5 Estrelas. Todos os direitos reservados.</span>
-          <a href="https://www.instagram.com/aspixelweb?igsh=MTJxMnZheGY1aThtbw==" target="_blank" rel="noopener noreferrer">
-            <p>Desenvolvido por ASPIXEL Web Technology.</p>
+        <nav aria-label="Rodapé">
+          <h2>No site</h2>
+          <ul>
+            <li><Link href="/#servicos">Serviços</Link></li>
+            <li><Link href="/#calculadora">Preços por peça</Link></li>
+            <li><Link href="/#planos">Planos mensais</Link></li>
+            <li><Link href="/#duvidas">Dúvidas comuns</Link></li>
+            <li><Link href="/sobre">Sobre nós</Link></li>
+            <li><Link href="/blog">Dicas de cuidado</Link></li>
+          </ul>
+        </nav>
+
+        <div>
+          <h2>Fale com a gente</h2>
+          <ul>
+            <li><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">WhatsApp {SITE.phoneDisplay}</a></li>
+            <li><a href={SITE.phoneHref}>Ligar para a loja</a></li>
+            <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Venha até a loja</h2>
+          <address>
+            {SITE.street}
+            <br />
+            {SITE.city}
+          </address>
+          <p>{SITE.hours}</p>
+          <a href={SITE.mapsUrl} className="footer-map" target="_blank" rel="noopener noreferrer">
+            Ver no mapa
           </a>
         </div>
+      </div>
+
+      <div className="container footer-bottom">
+        <span>© {year} Lavanderia 5 Estrelas</span>
+        <a href="https://www.instagram.com/aspixelweb" target="_blank" rel="noopener noreferrer">
+          Site por ASPIXEL Web Technology
+        </a>
       </div>
     </footer>
   );

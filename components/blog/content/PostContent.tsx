@@ -29,8 +29,8 @@ export default function PostContent({ blocks }: { blocks: ContentBlock[] }) {
           case "blockquote":
             return (
               <blockquote className="blockquote" key={i}>
-                <p>&quot;{block.text}&quot;</p>
-                <cite>— {block.cite}</cite>
+                <p>{block.text}</p>
+                <cite>{block.cite}</cite>
               </blockquote>
             );
           case "table":
@@ -55,14 +55,7 @@ export default function PostContent({ blocks }: { blocks: ContentBlock[] }) {
             );
           case "cta":
             return (
-              <ArticleCta
-                key={i}
-                icon={block.icon}
-                title={block.title}
-                text={block.text}
-                href={block.href}
-                label={block.label}
-              />
+              <ArticleCta key={i} title={block.title} text={block.text} href={block.href} label={block.label} />
             );
           default:
             return null;
