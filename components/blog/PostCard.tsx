@@ -2,23 +2,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { CATEGORY_LABELS, type PostSummary } from "../../lib/posts";
 
-export default function PostCard({ post, horizontal }: { post: PostSummary; horizontal?: boolean }) {
+export default function PostCard({ post }: { post: PostSummary }) {
   return (
-    <article className={`post-card ${horizontal ? "post-card--horizontal" : ""}`} data-category={post.category}>
+    <article className="post-card">
       <div className="post-card-thumb">
-        <div className="post-card-img-inner">
-          <Image src={post.heroImage} alt={post.title} fill sizes="(max-width: 768px) 100vw, 50vw" />
-        </div>
+        <Image src={post.heroImage} alt="" fill sizes="(max-width: 700px) 100vw, 380px" />
       </div>
-      <div className="post-card-body">
-        <span className={`post-category post-category--${post.category}`}>{CATEGORY_LABELS[post.category]}</span>
-        <h3 className="post-card-title">{post.title}</h3>
-        <p className="post-card-excerpt">{post.excerpt}</p>
-        <div className="post-card-footer">
-          <span>{post.dateLabel} · {post.readTime}</span>
-          <Link href={`/blog/${post.slug}`} className="post-card-link">Ler artigo →</Link>
-        </div>
-      </div>
+      <p className="post-meta">
+        {CATEGORY_LABELS[post.category]}, {post.readTime} de leitura
+      </p>
+      <h3>
+        <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+      </h3>
+      <p className="post-card-excerpt">{post.excerpt}</p>
     </article>
   );
 }

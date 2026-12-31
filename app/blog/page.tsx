@@ -2,28 +2,29 @@ import type { Metadata } from "next";
 import BlogHero from "../../components/blog/BlogHero";
 import FeaturedPost from "../../components/blog/FeaturedPost";
 import BlogExplorer from "../../components/blog/BlogExplorer";
-import { getAllPostSummaries, getPopularPosts } from "../../lib/posts";
+import FirstOrder from "../../components/home/FirstOrder";
+import { getAllPostSummaries } from "../../lib/posts";
 
 export const metadata: Metadata = {
-  title: "Blog — Lavanderia 5 Estrelas",
-  description: "Dicas, curiosidades e novidades sobre cuidados com roupas — Blog da Lavanderia 5 Estrelas.",
+  title: "Dicas de cuidado com as roupas | Lavanderia 5 Estrelas",
+  description: "Dicas práticas sobre lavagem, tecidos, manchas e etiquetas, da equipe da Lavanderia 5 Estrelas.",
 };
 
 export default function BlogIndexPage() {
   const sorted = getAllPostSummaries().sort((a, b) => (a.date < b.date ? 1 : -1));
   const [featured, ...rest] = sorted;
-  const popular = getPopularPosts(4);
 
   return (
     <>
       <BlogHero>
         <FeaturedPost post={featured} />
       </BlogHero>
-      <section className="posts-section">
+      <section className="section blog-list" aria-label="Todos os artigos">
         <div className="container">
-          <BlogExplorer posts={rest} popular={popular} />
+          <BlogExplorer posts={rest} />
         </div>
       </section>
+      <FirstOrder />
     </>
   );
 }

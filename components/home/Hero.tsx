@@ -1,72 +1,53 @@
 import Image from "next/image";
-import Link from "next/link";
-import { Star, Truck } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
+import { whatsappUrl } from "../../lib/site";
+
+const FACTS = [
+  { title: "Coleta grátis", text: "e entrega também, em Areado" },
+  { title: "Expresso em 24 horas", text: "quando você tem pressa" },
+  { title: "Não ficou bom?", text: "Lavamos de novo, sem custo" },
+];
 
 export default function Hero() {
   return (
-    <section className="hero" aria-label="Bem-vindo">
-      <div className="container">
-        <div className="hero-inner">
-          <div className="hero-content">
-            <span className="hero-label">#1 em Areado/MG</span>
-            <h1 className="hero-title">
-              Suas roupas com
-              <br />
-              <span className="highlight">cuidado profissional</span>
-            </h1>
-            <p className="hero-desc">
-              Lavagem, secagem e passadoria com qualidade superior. Entrega em domicílio, serviço expresso e planos
-              mensais para sua praticidade.
-            </p>
-            <div className="hero-actions">
-              <Link href="/#calculadora" className="btn btn--primary">
-                Calcular preço agora
-              </Link>
-              <Link href="/#planos" className="btn btn--outline">
-                Ver planos
-              </Link>
-            </div>
-            <div className="hero-stats">
-              <div>
-                <div className="hero-stat-value">+5.000</div>
-                <div className="hero-stat-label">Clientes satisfeitos</div>
-              </div>
-              <div>
-                <div className="hero-stat-value">{new Date().getFullYear() - 2018} anos</div>
-                <div className="hero-stat-label">De experiência</div>
-              </div>
-              <div>
-                <div className="hero-stat-value">24h</div>
-                <div className="hero-stat-label">Serviço expresso</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero-visual">
-            <div className="hero-image-wrap">
-              <Image src="/assets/lavanderia.jpg" alt="Roupas limpas e organizadas" fill priority sizes="(max-width: 1024px) 100vw, 50vw" />
-            </div>
-            <div className="hero-badge">
-              <div className="hero-badge-icon">
-                <Star size={20} fill="currentColor" />
-              </div>
-              <div className="hero-badge-text">
-                <strong>Avaliação 4.9/5</strong>
-                <span>+300 avaliações</span>
-              </div>
-            </div>
-            <div className="hero-badge2">
-              <div className="icon">
-                <Truck size={32} />
-              </div>
-              <span>
-                Coleta e entrega grátis
-                <br />
-                em nossa cidade
-              </span>
-            </div>
+    <section className="hero" aria-labelledby="hero-title">
+      <div className="container hero-inner">
+        <div className="hero-content">
+          <h1 id="hero-title">Roupa limpa, cheirosa e dobrada, sem sair de casa.</h1>
+          <p className="hero-desc">
+            A gente busca na sua porta, lava, passa e devolve tudo pronto para guardar. Você fica com o tempo livre.
+          </p>
+          <div className="hero-actions">
+            <a href="#calculadora" className="btn btn--primary btn--large">
+              Ver preços e montar pedido
+            </a>
+            <a href={whatsappUrl()} className="btn btn--quiet btn--large" target="_blank" rel="noopener noreferrer">
+              <FaWhatsapp size={20} aria-hidden /> Pedir pelo WhatsApp
+            </a>
           </div>
         </div>
+
+        <div className="hero-photo">
+          <Image
+            src="/assets/fotos/hero-manta-cheirosa.webp"
+            alt="Mulher sorrindo ao sentir o cheiro de uma manta recém-lavada"
+            fill
+            priority
+            sizes="(max-width: 900px) 100vw, 520px"
+          />
+        </div>
+      </div>
+
+      <div className="hero-band">
+        <div className="barrado" aria-hidden />
+        <ul className="container hero-facts">
+          {FACTS.map((fact) => (
+            <li key={fact.title}>
+              <strong>{fact.title}</strong>
+              <span>{fact.text}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

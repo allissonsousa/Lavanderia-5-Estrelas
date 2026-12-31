@@ -1,111 +1,154 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Phone, MessageCircle, Mail, MapPin, Clock, Send, CheckCircle2 } from "lucide-react";
+import Image from "next/image";
+import { FaWhatsapp } from "react-icons/fa";
 import SectionHeader from "../ui/SectionHeader";
+import { SITE, whatsappUrl } from "../../lib/site";
 
-const CONTACT_ITEMS = [
-  { icon: Phone, label: "Telefone", value: "(35) 9 9702-4901" },
-  { icon: MessageCircle, label: "WhatsApp", value: "(35) 9 9702-4901" },
-  { icon: Mail, label: "E-mail", value: "contato@lavanderia5estrelas.com.br" },
-  { icon: MapPin, label: "Endereço", value: "Rua das Flores, 123 — Belo Horizonte, MG" },
-  { icon: Clock, label: "Horário", value: "Seg–Sex: 8h–18h · Sáb: 8h–13h" },
+const SERVICE_OPTIONS = [
+  "Roupas do dia a dia",
+  "Passadoria",
+  "Cama e banho",
+  "Cobertores, edredons ou cortinas",
+  "Tapetes",
+  "Plano mensal",
+  "Atendimento para empresa",
 ];
 
 export default function ContactForm() {
-  const [submitted, setSubmitted] = useState(false);
+  const [nameError, setNameError] = useState(false);
+  const [sentUrl, setSentUrl] = useState<string | null>(null);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const nome = (form.elements.namedItem("nome") as HTMLInputElement).value.trim();
-    const email = (form.elements.namedItem("email") as HTMLInputElement).value.trim();
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const field = (key: string) => String(data.get(key) ?? "").trim();
 
-    if (!nome || !email) {
-      alert("Por favor, preencha nome e e-mail.");
+    if (!field("nome")) {
+      setNameError(true);
+      (form.elements.namedItem("nome") as HTMLInputElement).focus();
       return;
     }
 
-    setSubmitted(true);
+    const message = [
+      `Olá! Meu nome é ${field("nome")}.`,
+      field("servico") && `Preciso de: ${field("servico")}`,
+      field("endereco") && `Endereço para coleta: ${field("endereco")}`,
+      field("mensagem"),
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const url = whatsappUrl(message);
+    setSentUrl(url);
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   return (
-    <section className="section section--alt" id="contato" aria-label="Contato">
+    <section className="section section--blue" id="contato" aria-label="Contato">
       <div className="container">
-        <SectionHeader
-          badge="Fale conosco"
-          title={<>Entre em <span>contato</span></>}
-          subtitle="Tire dúvidas, solicite orçamento ou assine um plano. Retornamos em até 2 horas."
-        />
+        <SectionHeader title="Fale com a gente" subtitle="Escreva por aqui, ligue ou passe na loja." />
         <div className="contact-layout">
-          <div className="contact-info">
-            <h3>Atendimento</h3>
-            <p>Estamos prontos para atender você da melhor forma. Entre em contato pelo canal de sua preferência.</p>
-            <div className="contact-items">
-              {CONTACT_ITEMS.map(({ icon: Icon, label, value }) => (
-                <div className="contact-item" key={label}>
-                  <div className="contact-item-icon">
-                    <Icon size={20} />
-                  </div>
-                  <div>
-                    <div className="contact-item-label">{label}</div>
-                    <div className="contact-item-value">{value}</div>
-                  </div>
-                </div>
-              ))}
+          <div className="contact-store">
+            <div className="contact-photo">
+              <Image
+                src="/assets/fotos/fachada.webp"
+                alt="Fachada da Lavanderia 5 Estrelas, com parede branca e barrado azul"
+                fill
+                sizes="(max-width: 900px) 100vw, 520px"
+              />
             </div>
+            <dl className="contact-list">
+              <div>
+                <dt>Loja</dt>
+                <dd>
+                  {SITE.street}
+                  <br />
+                  {SITE.city}
+                  <br />
+                  <a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer">
+                    Ver no mapa
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>Telefone e WhatsApp</dt>
+                <dd>
+                  <a href={SITE.phoneHref}>{SITE.phoneDisplay}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Horário</dt>
+                <dd>{SITE.hours}</dd>
+              </div>
+              <div>
+                <dt>E-mail</dt>
+                <dd>
+                  <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+                </dd>
+              </div>
+            </dl>
           </div>
 
-          <div className="form-card">
-            {submitted ? (
-              <div className="form-success">
-                <div className="icon">
-                  <CheckCircle2 size={48} />
-                </div>
-                <h4>Mensagem enviada!</h4>
-                <p>Recebemos seu contato e retornaremos em até 2 horas durante o horário comercial.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit}>
-                <div className="form-grid">
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="nome">Nome completo</label>
-                    <input className="form-input" type="text" id="nome" name="nome" placeholder="Seu nome" required />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="email">E-mail</label>
-                    <input className="form-input" type="email" id="email" name="email" placeholder="seu@email.com" required />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="telefone">Telefone / WhatsApp</label>
-                    <input className="form-input" type="tel" id="telefone" name="telefone" placeholder="(35) 9 0000-0000" />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label" htmlFor="servico">Tipo de serviço</label>
-                    <select className="form-select" id="servico" name="servico" defaultValue="">
-                      <option value="">Selecione...</option>
-                      <option>Lavagem a seco</option>
-                      <option>Passadoria</option>
-                      <option>Plano mensal</option>
-                      <option>Atendimento empresarial</option>
-                    </select>
-                  </div>
-                  <div className="form-group form-group--full">
-                    <label className="form-label" htmlFor="mensagem">Mensagem</label>
-                    <textarea
-                      className="form-textarea"
-                      id="mensagem"
-                      name="mensagem"
-                      placeholder="Descreva seu pedido, dúvida ou solicitação..."
-                    />
-                  </div>
-                </div>
-                <button className="form-submit" type="submit">
-                  Solicitar orçamento <Send size={16} />
-                </button>
-              </form>
-            )}
-          </div>
+          <form className="contact-form" onSubmit={handleSubmit} noValidate>
+            <div className="field">
+              <label htmlFor="nome">Seu nome</label>
+              <input
+                type="text"
+                id="nome"
+                name="nome"
+                autoComplete="name"
+                required
+                aria-invalid={nameError}
+                aria-describedby={nameError ? "nome-erro" : undefined}
+                onChange={() => setNameError(false)}
+              />
+              {nameError && (
+                <p className="field-error" id="nome-erro">
+                  Escreva seu nome para a gente saber com quem está falando.
+                </p>
+              )}
+            </div>
+            <div className="field">
+              <label htmlFor="servico">Do que você precisa?</label>
+              <select id="servico" name="servico" defaultValue="">
+                <option value="">Escolha uma opção</option>
+                {SERVICE_OPTIONS.map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="endereco">
+                Endereço para coleta <span>(opcional)</span>
+              </label>
+              <input type="text" id="endereco" name="endereco" autoComplete="street-address" />
+            </div>
+            <div className="field">
+              <label htmlFor="mensagem">
+                Quer contar mais alguma coisa? <span>(opcional)</span>
+              </label>
+              <textarea id="mensagem" name="mensagem" rows={4} />
+            </div>
+            <button className="btn btn--whatsapp btn--large" type="submit">
+              <FaWhatsapp size={20} aria-hidden /> Continuar no WhatsApp
+            </button>
+            <p className="form-hint" role="status">
+              {sentUrl ? (
+                <>
+                  Abrimos o WhatsApp com sua mensagem pronta, é só enviar. Não abriu?{" "}
+                  <a href={sentUrl} target="_blank" rel="noopener noreferrer">
+                    Toque aqui
+                  </a>
+                  .
+                </>
+              ) : (
+                "Sua mensagem abre pronta no WhatsApp para você conferir e enviar."
+              )}
+            </p>
+          </form>
         </div>
       </div>
     </section>

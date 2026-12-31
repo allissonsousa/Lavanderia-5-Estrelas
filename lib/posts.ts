@@ -62,8 +62,7 @@ export const POSTS: Post[] = [
     dateLabel: "15 jan 2026",
     readTime: "6 min",
     author: { name: "Ana Silva", role: "Co-fundadora & Especialista em Qualidade", initials: "AS" },
-    heroImage:
-      "https://images.unsplash.com/photo-1603251578711-3290ca1a0187?q=80&w=1400&auto=format&fit=crop",
+    heroImage: "/assets/fotos/blog-segredos.webp",
     tags: ["cuidados com roupas", "lavagem", "dicas", "tecidos", "conservação", "sustentabilidade"],
     toc: [
       { id: "sec1", label: "Os 10 segredos revelados" },
@@ -78,7 +77,7 @@ export const POSTS: Post[] = [
       },
       {
         type: "paragraph",
-        text: "Depois de mais de 10 anos cuidando de roupas de milhares de clientes na Lavanderia 5 Estrelas, identificamos os erros mais comuns — e os segredos que fazem toda a diferença. Confira o nosso guia completo.",
+        text: "Depois de 8 anos cuidando de roupas de milhares de clientes na Lavanderia 5 Estrelas, identificamos os erros mais comuns — e os segredos que fazem toda a diferença. Confira o nosso guia completo.",
       },
       {
         type: "callout",
@@ -168,8 +167,7 @@ export const POSTS: Post[] = [
     dateLabel: "10 jan 2026",
     readTime: "4 min",
     author: { name: "Ana Silva", role: "Co-fundadora & Especialista em Qualidade", initials: "AS" },
-    heroImage:
-      "https://images.unsplash.com/photo-1692576855758-318a1fa8ff6d?q=80&w=1400&auto=format&fit=crop",
+    heroImage: "/assets/fotos/blog-separar.webp",
     tags: ["lavar roupa", "organização", "lavanderia", "dicas domésticas", "cuidados básicos"],
     toc: [
       { id: "sec1", label: "Passo a passo da triagem" },
@@ -253,8 +251,7 @@ export const POSTS: Post[] = [
     dateLabel: "5 jan 2026",
     readTime: "7 min",
     author: { name: "Equipe Técnica 5 Estrelas", role: "Especialistas em Higienização Têxtil", initials: "ET" },
-    heroImage:
-      "https://images.unsplash.com/photo-1585412459212-8def26f7e84c?q=80&w=1400&auto=format&fit=crop",
+    heroImage: "/assets/fotos/blog-terno.webp",
     tags: ["terno", "alfaiataria", "blazer", "lavagem a seco", "dicas de moda masculina"],
     toc: [
       { id: "sec1", label: "Quando lavar em casa" },
@@ -330,8 +327,7 @@ export const POSTS: Post[] = [
     dateLabel: "8 dez 2025",
     readTime: "8 min",
     author: { name: "Ana Silva", role: "Especialista em Qualidade · Lavanderia 5 Estrelas", initials: "AS" },
-    heroImage:
-      "https://plus.unsplash.com/premium_photo-1673356301514-2cad91907f74?q=80&w=1400&auto=format&fit=crop",
+    heroImage: "/assets/fotos/blog-etiquetas.webp",
     tags: ["etiquetas", "símbolos de lavagem", "guia técnico", "cuidados com tecidos", "manual da roupa"],
     toc: [
       { id: "sec1", label: "Os 5 símbolos fundamentais" },
@@ -414,8 +410,7 @@ export const POSTS: Post[] = [
     dateLabel: "15 dez 2025",
     readTime: "5 min",
     author: { name: "Ana Silva", role: "Co-fundadora & Especialista em Qualidade", initials: "AS" },
-    heroImage:
-      "https://images.unsplash.com/photo-1666934209606-a955a12edd63?q=80&w=1400&auto=format&fit=crop",
+    heroImage: "/assets/fotos/blog-lencois.webp",
     tags: ["cama e banho", "higiene", "lençóis", "toalhas", "saúde da família"],
     toc: [
       { id: "sec1", label: "Quanto tempo cada peça aguenta" },
@@ -498,8 +493,7 @@ export const POSTS: Post[] = [
     dateLabel: "28 dez 2025",
     readTime: "5 min",
     author: { name: "Ana Silva", role: "Co-fundadora & Especialista em Qualidade", initials: "AS" },
-    heroImage:
-      "https://plus.unsplash.com/premium_photo-1737180621286-c2250ccce178?q=80&w=1400&auto=format&fit=crop",
+    heroImage: "/assets/fotos/blog-ecologica.webp",
     tags: ["sustentabilidade", "economia de água", "lavagem ecológica", "meio ambiente"],
     toc: [
       { id: "sec1", label: "Hábitos que fazem diferença" },
@@ -576,8 +570,7 @@ export const POSTS: Post[] = [
     dateLabel: "20 dez 2025",
     readTime: "3 min",
     author: { name: "Paulo Roberto", role: "Fundador e Diretor", initials: "PR" },
-    heroImage:
-      "https://plus.unsplash.com/premium_photo-1682309834966-485aedc99be5?q=80&w=1400&auto=format&fit=crop",
+    heroImage: "/assets/fotos/blog-premium.webp",
     tags: ["plano premium", "assinatura", "novidades", "planos mensais"],
     toc: [
       { id: "sec1", label: "O que está incluso" },
